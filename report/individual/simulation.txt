@@ -1,0 +1,13 @@
+﻿scenario           naive   calls | resilient calls retry dedup llm           detail
+-----------------------------------------------------------------------------------
+happy_path         OK          4 | OK            4     0     0 -             
+transient_timeout  CRASH       2 | OK            3     1     0 -             naive: TimeoutError: MCP tool get_payments timed out
+server_503_twice   CRASH       1 | OK            4     2     0 -             naive: RuntimeError: MCP tool get_order failed: 503 service unavailable
+hung_call          OK          2 | OK            3     1     0 -             
+full_outage        CRASH       2 | FALLBACK      4     2     0 -             transient -> insufficient_evidence
+not_found          CRASH       1 | FALLBACK      1     0     0 -             not_found -> insufficient_evidence
+bad_response       CRASH       2 | FALLBACK      2     0     0 -             invalid_response -> insufficient_evidence
+duplicate_calls    OK          5 | OK            2     0     3 -             
+llm_primary_down   CRASH       1 | OK            1     0     0 secondary     naive: LLMError: overloaded
+llm_bad_json       CRASH       1 | OK            1     0     0 secondary     naive: ValueError: no JSON object in response
+llm_all_down       CRASH       1 | FALLBACK      1     0     0 rule_fallback LLM down -> rule
