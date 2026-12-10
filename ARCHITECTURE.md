@@ -1,4 +1,5 @@
 ﻿# Architecture Record · Day 26 · Bùi Quang Huy
+﻿# Architecture Record · Day 26 · Bùi Quang Huy
 
 ## 1. System overview
 
@@ -54,6 +55,9 @@ CLI forget_case sau mỗi case. Package đối chiếu audit để xác nhận p
 | LLM unavailable | Không dùng LLM trong workflow | Luật xác định từ MCP | Không phát sinh |
 
 Không thay đổi RetryPolicy. Cache idempotency và gộp in-flight do hạ tầng cung cấp.
+Kiểm thử offline: `day24 simulate` và `pytest` (xem `docs/resilience.md`).
+
+Retry phải có giới hạn và idempotent. Không chuyển missing evidence thành dữ liệu phỏng đoán.
 
 ## 6. Verification invariants
 
