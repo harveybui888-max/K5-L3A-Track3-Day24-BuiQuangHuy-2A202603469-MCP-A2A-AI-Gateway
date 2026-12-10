@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Duyệt case</title><style>
+body{font:14px system-ui;margin:0;padding:22px;color:#182b35;background:#fff}h1{font-size:22px;margin:0 0 8px}h2{font-size:15px;margin-top:24px}small{color:#657781}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f5;padding:12px;border-left:3px solid #197568}button,select{padding:10px;border:1px solid #bbc9c7;border-radius:4px;background:white}button{background:#176b5d;color:white;cursor:pointer}#status{margin:12px 0;color:#176b5d}li{padding:5px 0;overflow-wrap:anywhere}
+</style><h1 id="title">Đang kết nối host…</h1><small>Người vận hành duyệt kết quả · Không thay đổi output của agent</small>
+<div id="status" role="status"></div><h2>Quyết định và hoàn tiền</h2><pre id="decision"></pre>
+<h2>Trách nhiệm và xung đột nguồn</h2><pre id="conflicts"></pre><h2>Evidence → agent đã sử dụng</h2><ul id="refs"></ul>
+<label>Lý do đánh dấu <select id="reason"><option>REVIEW_RESPONSIBILITY</option><option>LOW_CONFIDENCE</option><option>SOURCE_CONFLICT</option></select></label> <button id="flag">Đánh dấu cần duyệt</button>
+<h2>Timeline</h2><ol id="timeline"></ol><script>
+let serial=0,current=null;const pending=new Map();
+function notify(method,params){parent.postMessage({jsonrpc:'2.0',method,params},'*')}
+function rpc(method,params){return new Promise((resolve,reject)=>{const id=++serial;const timer=setTimeout(()=>{pending.delete(id);reject(Error('Host không phản hồi'))},10000);pending.set(id,{resolve,reject,timer});parent.postMessage({jsonrpc:'2.0',id,method,params},'*')})}
+function show(data){current=data;document.querySelector('#title').textContent=data.case_id;
+document.querySelector('#decision').textContent=JSON.stringify({assessment:data.assessment,refund_brl:data.refund,refund_lines:data.refund_lines},null,2);
+document.querySelector('#conflicts').textContent=JSON.stringify({responsible_parties:data.responsible_parties,data_conflicts:data.data_conflicts},null,2);
+for(const [id,rows,format] of [['refs',data.evidence_refs,x=>x.evidence_ref+' → '+x.consumed_by.join(', ')],['timeline',data.timeline,x=>x.occurred_at+' · '+x.actor+' · '+x.event_type+' · '+(x.decision_code||'')]]){const list=document.getElementById(id);list.replaceChildren();for(const row of rows){const li=document.createElement('li');li.textContent=format(row);list.append(li)}}notify('ui/notifications/size-changed',{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})}
+addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data;if(m.jsonrpc!=='2.0')return;if(m.id&&pending.has(m.id)){const p=pending.get(m.id);clearTimeout(p.timer);pending.delete(m.id);m.error?p.reject(Error(m.error.message)):p.resolve(m.result)}if(m.method==='ui/notifications/tool-result'&&m.params?.structuredContent)show(m.params.structuredContent);if(m.method==='ui/notifications/tool-input')document.querySelector('#status').textContent='Đang tải '+m.params.arguments.case_id});
+document.querySelector('#flag').onclick=async()=>{if(!current)return;try{const r=await rpc('tools/call',{name:'flag_case',arguments:{case_id:current.case_id,reason_code:document.querySelector('#reason').value}});if(r.isError)throw Error('Không thể ghi đánh dấu');document.querySelector('#status').textContent='Đã đánh dấu '+current.case_id+' (idempotent)'}catch(e){document.querySelector('#status').textContent=e.message}};
+rpc('ui/initialize',{appInfo:{name:'case-review',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'}).then(()=>notify('ui/notifications/initialized',{})).catch(e=>document.querySelector('#status').textContent=e.message);
+</script></html>

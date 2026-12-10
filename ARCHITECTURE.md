@@ -76,3 +76,8 @@ package, verify --mssv 2A202603469. Server trên 8001: fault=0; 8002: fault=0.05
 8003: fault=0.2, chọn bằng biến MCP_ENDPOINT theo tiến trình. Lần final dùng 8001.
 Chỉ workflow và tài liệu được sửa; các file bảo vệ giữ nguyên. Scorer riêng của coach không
 có trong repo nên kiểm tra schema/provenance không phải khẳng định điểm nghiệp vụ 100/100.
+
+Bonus nằm trong advanced/: MCP Apps đọc output/trace chính, ghi cờ riêng; AG-UI bọc solver
+và gateway, ghi trace/audit demo riêng. Không đổi luồng hoặc artifacts của phần bắt buộc.
+Host local và SSE cùng server 127.0.0.1:8010; gateway demo lỗi 5% dùng port 8002.
+Xem advanced/README.md để chạy và kiểm tra các ràng buộc giao thức.

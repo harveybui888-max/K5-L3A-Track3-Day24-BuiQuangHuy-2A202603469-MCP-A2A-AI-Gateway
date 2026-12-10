@@ -1,0 +1,13 @@
+{
+  "gateway_fault_rate": 0.05,
+  "investigation_attempts": 2,
+  "retry_observed": true,
+  "reviewed_cases": [
+    "L3A_MOCK_007",
+    "L3A_MOCK_021",
+    "L3A_MOCK_022"
+  ],
+  "flagged_case": "L3A_MOCK_022",
+  "chat_answer": "Hoàn 14.10 BRL.",
+  "browser_errors": []
+}

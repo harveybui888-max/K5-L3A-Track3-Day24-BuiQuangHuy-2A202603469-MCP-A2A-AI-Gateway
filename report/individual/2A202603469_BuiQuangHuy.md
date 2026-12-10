@@ -139,7 +139,7 @@ Mọi output, trace, audit, runs.csv và ZIP đều do lệnh bài lab sinh ra, 
 
 ## 6. Kiểm tra và phạm vi bàn giao
 
-Không làm bonus MCP Apps/AG-UI; tập trung phần bắt buộc 100 điểm.
+Phần bắt buộc hoàn tất trước; sau đó triển khai cả hai bonus MCP Apps/AG-UI, xem mục 7.
 Ruff cho workflow đạt. Với Python UTF-8 trên Windows, pytest đạt 64/65 test; test còn lại
 `test_package_ships_only_audit_records_of_cited_refs` trông đợi `mock-data/audit.jsonl`
 nhưng pathlib Windows in dấu phân cách ngược. Cơ chế từ chối ref giả vẫn phát ValueError
@@ -151,3 +151,60 @@ Lần final: 100 outputs, 1891 trace events; validate và package thành công.
 Commit bàn giao là commit chứa phiên bản báo cáo này, xem `git log -1 --oneline`;
 không ghi mã commit tự tham chiếu vào chính nội dung đang commit.
 Chưa đổi tên fork, push hay nộp LMS; tên repo hiện tại mang Day24 nhưng tài liệu đề là Day26.
+
+## 7. Bonus MCP Apps và AG-UI
+
+Code và hướng dẫn tái lập: [advanced/README.md](../../advanced/README.md).
+Không sửa solver hoặc file được bảo vệ. ZIP, outputs, trace chính và runs.csv giữ nguyên;
+trace điều tra UI ghi riêng `traces/agui-trace.jsonl`, audit demo riêng
+`traces/agui-audit.jsonl`. AI hỗ trợ triển khai, test và chạy demo bonus bằng Codex.
+
+### MCP Apps (+5)
+
+Server `case-review` dùng extension `Apps` của MCP SDK, tool `review_case` gắn
+`ui://case-review/review.html`, MIME `text/html;profile=mcp-app`, text fallback có ý nghĩa.
+`flag_case` có `visibility=["app"]`, chỉ ghi cờ duyệt, không thay output. Tool model có
+`list_cases` và `list_flagged`. Resource hiển thị assessment, refund/lines, trách nhiệm,
+xung đột, timeline và agent đã tiêu thụ mỗi ref; ref thiếu liên kết được ghi rõ.
+
+Test client in-process kiểm metadata/resource, ref không liên kết, chặn `../secrets`,
+reason code và idempotency: gọi cùng cặp case/reason hai lần chỉ có một dòng.
+Demo trên Chromium dùng host local triển khai giao thức Apps stable 2026-01-26:
+initialize → initialized → tool-input/result → tools/call → size-changed.
+Iframe sandbox chỉ cho script, kiểm source, render textContent, không CDN/key/prompt.
+Đã mở 3 case 007/021/022 và đánh dấu 022 với `REVIEW_RESPONSIBILITY`.
+Host local là phạm vi tích hợp đã test; chưa thử host bên ngoài như ChatGPT/IDE.
+
+![MCP Apps: case 022, evidence và đánh dấu cần duyệt](../../advanced/evidence/mcp-apps-review.png)
+
+### AG-UI (+5)
+
+Backend nhận RunAgentInput, validate event bằng SDK `ag-ui-protocol 1.0.0`, encode SSE.
+ObservingGateway bọc ResilientGateway; mỗi call có START/ARGS/END/RESULT cùng ID,
+kết quả chỉ gồm evidence_ref/domain/found/retries. ObservingTrace phát step theo nhiệm vụ,
+đóng verifier step khi verification_completed, thêm từng trace qua JSON Patch.
+Run bắt đầu RUN_STARTED, snapshot khởi tạo state, delta cuối chứa output/status done,
+tin nhắn có START/CONTENT/END, kết thúc RUN_FINISHED hoặc RUN_ERROR duy nhất.
+Frontend dùng fetch ReadableStream, tự parse SSE và áp dụng patch.
+
+Test chạy solver thật trên interface mock có một lỗi 503 rồi thành công: kiểm mọi
+toolCallId, messageId, stepName; replay snapshot + delta cho đúng case, status done và
+đủ 6 event workflow (bao gồm 5 loại bắt buộc); hỏi hoàn tiền/trách nhiệm/evidence từ
+output cùng thread. Solver NotImplementedError thành RUN_ERROR cuối stream, không treo.
+
+Demo thật dùng mock-server `--fault-rate 0.05` trên 8002, audit riêng. Trong lượt demo
+lưu bằng chứng cuối, cần 2 lần điều tra case 021 để quan sát retry, lần đó vẫn hoàn tất.
+Sau đó hỏi “Hoàn bao nhiêu?” trong cùng thread, nhận “Hoàn 14.10 BRL.” từ output.
+Chromium không ghi nhận pageerror. Số lượt chờ retry phụ thuộc lỗi ngẫu nhiên, không là
+ước lượng tỷ lệ lỗi. Event đã nhận được lưu trong
+[agui-events.json](../../advanced/evidence/agui-events.json), thông tin demo trong
+[demo-summary.json](../../advanced/evidence/demo-summary.json).
+
+![AG-UI: timeline có retry và chat trả lời từ output](../../advanced/evidence/agui-timeline-chat.png)
+
+Kết quả `python -X utf8 -m pytest -q advanced/test_bonus.py`: **12 passed**;
+`ruff check advanced`: PASS. Chạy demo bằng `python -X utf8 -m advanced.demo`.
+Giới hạn: demo local một người, session chat trong RAM, chưa có reconnect/replay tự động
+hay xác thực nhiều người; cờ idempotent trong một process. Không có thao tác hoàn tiền thật.
+Bonus tự đối chiếu đáp ứng cả hai nhóm tiêu chí (+10), điểm do giảng viên quyết định,
+tổng điểm bài vẫn bị chặn ở 100 theo rubric.
