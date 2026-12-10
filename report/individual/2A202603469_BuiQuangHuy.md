@@ -1,10 +1,10 @@
-# Báo cáo Day 26 · Bùi Quang Huy · 2A202603469
+# Báo cáo Day 24 · Bùi Quang Huy · 2A202603469
 
 Fork: https://github.com/harveybui888-max/K5-L3A-Track3-Day24-BuiQuangHuy-2A202603469-MCP-A2A-AI-Gateway
 
 ## 0. Dự đoán trước thí nghiệm
 
-Dự đoán này được commit trước lần chạy `day26 run` đầu tiên; mã commit có trong lịch sử git.
+Dự đoán này được commit trước lần chạy `day24 run` đầu tiên; mã commit có trong lịch sử git.
 Giả định khoảng 600–900 yêu cầu MCP cho 100 case, tối đa 3 lần thử mỗi yêu cầu.
 
 | Điều kiện | Dự đoán retries | Dự đoán fallback_cases | Cơ chế |
@@ -48,7 +48,7 @@ Giữ nguyên lịch sử cả 5 lần chạy và lý do chạy lại này.
 
 ## 2. Naive so với resilient
 
-Kết quả thực thi `day26 simulate`, bản đầy đủ trong `simulation.txt`:
+Kết quả thực thi `day24 simulate`, bản đầy đủ trong `simulation.txt`:
 
 | Scenario | Naive | Calls naive | Resilient | Calls resilient | Retry | Dedup |
 |---|---|---:|---|---:|---:|---:|
@@ -147,7 +147,7 @@ nhưng pathlib Windows in dấu phân cách ngược. Cơ chế từ chối ref 
 Lượt pytest chưa bật UTF-8 có thêm lỗi đọc mẫu; chạy `python -X utf8 -m pytest -q` đã
 giải quyết lỗi encoding. Phiên bản thư viện được lưu trong environment.txt.
 Lần final: 100 outputs, 1891 trace events; validate và package thành công.
-`day26 verify --mssv 2A202603469`: 9/9 PASS, gồm provenance 497 ref đúng key.
+`day24 verify --mssv 2A202603469`: 9/9 PASS, gồm provenance 497 ref đúng key.
 Commit bàn giao là commit chứa phiên bản báo cáo này, xem `git log -1 --oneline`;
 không ghi mã commit tự tham chiếu vào chính nội dung đang commit.
 Chưa đổi tên fork, push hay nộp LMS; tên repo hiện tại mang Day24 nhưng tài liệu đề là Day26.

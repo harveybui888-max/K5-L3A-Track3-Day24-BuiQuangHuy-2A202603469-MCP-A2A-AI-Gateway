@@ -7,6 +7,7 @@ from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
+from . import OUTPUT_SCHEMA_VERSION
 from .fallback import insufficient_evidence_output
 from .resilience import ResilientGateway
 from .trace import TraceWriter
@@ -236,7 +237,7 @@ async def solve_case(
         else:
             rules = await policy("payments")
     output = {
-        "schema_version": "day26-l3a-output-v2",
+        "schema_version": OUTPUT_SCHEMA_VERSION,
         "case_id": cid,
         "assessment": {"primary_issue": issue, "case_status": status, "confidence": confidence},
         "affected_entities": entities,
