@@ -29,7 +29,7 @@ Số liệu lấy nguyên từ `results/runs.csv`, không sửa tệp số đo:
 | fault=0 | c4381ea617a0 | 497 | 497 | 0 | 0 | 0 |
 | fault=0.05 | c4381ea617a0 | 497 | 524 | 27 | 0 | 0 |
 | fault=0.2 | c4381ea617a0 | 489 | 600 | 111 | 5 | 5 |
-| final | c4381ea617a0 | 497 | 497 | 0 | 0 | 0 |
+| final | 9adc586663a0 | 497 | 497 | 0 | 0 | 0 |
 
 Ở fault=0.05, retry che hết lỗi gateway trong lần chạy này: 27 retry, 0 failures và
 0 fallback. `server_calls - requests = 524 - 497 = 27`, đúng bằng số retry khi không
@@ -44,7 +44,8 @@ Chín case thiếu đơn ở lần final là thiếu dữ liệu nghiệp vụ, 
 gateway ở fault=0.2. Lần final không tiêm lỗi khôi phục việc điều tra đầy đủ.
 Lần development đầu dùng SHA ee285fe00f33 để kiểm tích hợp policy; sau đó sửa so thời điểm
 bàn giao bằng timestamp đầy đủ (chỉ ngày giao tính theo ngày lịch), rồi mới đo ba điều kiện.
-Giữ nguyên lịch sử cả 5 lần chạy và lý do chạy lại này.
+Giữ nguyên lịch sử cả 6 lần chạy; lần chạy cuối sau sửa schema và tên tài liệu
+được ghi bằng SHA 9adc586663a0.
 
 ## 2. Naive so với resilient
 

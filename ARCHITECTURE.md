@@ -1,5 +1,4 @@
-﻿# Architecture Record · Day 26 · Bùi Quang Huy
-﻿# Architecture Record · Day 26 · Bùi Quang Huy
+﻿# Architecture Record · Day 24 · Bùi Quang Huy
 
 ## 1. System overview
 
